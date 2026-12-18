@@ -1,0 +1,1672 @@
+{
+  "info": {
+    "_postman_id": "9f2a8b10-6c4d-4e7a-9b3f-5a8d1c2e4f01",
+    "name": "SIP Karang Taruna Desa Malasari API (v1)",
+    "description": "Koleksi Postman lengkap untuk REST API Backend SIP Karang Taruna Desa Malasari berdasarkan sot_backend/docs/API_SPECH.md dan sot_backend/database/demoData.sql.\n\nCatatan Port: Default collection variable {{base_url}} diset ke http://localhost:3000/api/v1. Jika server berjalan pada port default .env.example (PORT=5000), ubah {{base_url}} menjadi http://localhost:5000/api/v1 atau set PORT=3000 pada file backend/.env.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Menguji status server API dan koneksi pool MySQL (SELECT 1) serta konfigurasi demoMode."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Public Portal",
+      "item": [
+        {
+          "name": "Get Landing Data",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/public/landing",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "public",
+                "landing"
+              ]
+            },
+            "description": "Data landing page publik: stats ringkas, pengurus periode aktif, agenda kegiatan, 6 galeri terbaru, dan 3 pengumuman publik."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Pengumuman Publik",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/public/pengumuman?kategori=all&search=",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "public",
+                "pengumuman"
+              ],
+              "query": [
+                {
+                  "key": "kategori",
+                  "value": "all"
+                },
+                {
+                  "key": "search",
+                  "value": ""
+                }
+              ]
+            },
+            "description": "Daftar pengumuman publik (is_publik = 1) terurut pinned DESC, tanggal DESC."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Galeri Publik",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/public/galeri?kegiatanId=all",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "public",
+                "galeri"
+              ],
+              "query": [
+                {
+                  "key": "kegiatanId",
+                  "value": "all"
+                }
+              ]
+            },
+            "description": "Daftar dokumentasi galeri publik dengan filter opsional kegiatanId (contoh: k001)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login Admin (Auto Save Token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const json = pm.response.json();",
+                  "if (json && json.success && json.data && json.data.token) {",
+                  "    pm.collectionVariables.set(\"token\", json.data.token);",
+                  "    console.log(\"JWT token saved to collection variable {{token}}\");",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@malasari.id\",\n  \"password\": \"demo1234\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Login akun demo Admin (admin@malasari.id / demo1234) dan menyimpan token JWT otomatis ke {{token}}."
+          },
+          "response": []
+        },
+        {
+          "name": "Login Anggota (Auto Save Token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const json = pm.response.json();",
+                  "if (json && json.success && json.data && json.data.token) {",
+                  "    pm.collectionVariables.set(\"token\", json.data.token);",
+                  "    console.log(\"JWT token saved to collection variable {{token}}\");",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"anggota@malasari.id\",\n  \"password\": \"demo1234\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Login akun demo Anggota (anggota@malasari.id / demo1234, tertaut ke a001 Budi Pratama) dan menyimpan token JWT otomatis ke {{token}}."
+          },
+          "response": []
+        },
+        {
+          "name": "Register Anggota Baru",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Raka Pratama\",\n  \"nik\": \"3201151000099999\",\n  \"email\": \"raka@malasari.id\",\n  \"hp\": \"081234567899\",\n  \"dusun\": \"Dusun 1\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Mendaftarkan anggota baru (status menunggu, akun non-aktif sampai diverifikasi admin)."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Current User Profile (/auth/me)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Mengambil profil user aktif beserta detail anggota terkait (jika anggotaId ada)."
+          },
+          "response": []
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"oldPassword\": \"demo1234\",\n  \"newPassword\": \"demo123456\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/change-password",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "change-password"
+              ]
+            },
+            "description": "Mengubah kata sandi akun yang sedang login (minimal 6 karakter)."
+          },
+          "response": []
+        },
+        {
+          "name": "Forgot Password (Simulasi)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"budi.pratama0@malasari.id\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/forgot-password",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "forgot-password"
+              ]
+            },
+            "description": "Simulasi respons instruksi pemulihan kata sandi."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Get Dashboard Summary",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dashboard/summary",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dashboard",
+                "summary"
+              ]
+            },
+            "description": "Ringkasan KPI sesuai role (admin vs anggota), 4 agenda terdekat, dan 3 pengumuman terbaru."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Dashboard Charts",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dashboard/charts",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dashboard",
+                "charts"
+              ]
+            },
+            "description": "Data grafik dashboard: trenKehadiran, komposisiGender, komposisiDusun, kegiatanPerBulan, kegiatanPerJenis, kegiatanPerStatus."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Master Data - Anggota",
+      "item": [
+        {
+          "name": "List Anggota (Filter & Paginasi)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/anggota?search=&status=all&dusun=all&ageRange=all&sortBy=nama&sortOrder=asc&page=1&limit=10",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "anggota"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": ""
+                },
+                {
+                  "key": "status",
+                  "value": "all"
+                },
+                {
+                  "key": "dusun",
+                  "value": "all"
+                },
+                {
+                  "key": "ageRange",
+                  "value": "all"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "nama"
+                },
+                {
+                  "key": "sortOrder",
+                  "value": "asc"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Admin Only. Daftar anggota dengan pencarian, filter status/dusun/ageRange (<20, 20-25, 26-30, >30), sorting, dan paginasi."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Detail Anggota",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/anggota/a001",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "anggota",
+                "a001"
+              ]
+            },
+            "description": "Admin Only. Biodata lengkap anggota (contoh: a001 Budi Pratama), persenKeaktifan, jabatanAktif, dan riwayatKehadiran."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Anggota",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Bagas Pradipta\",\n  \"nik\": \"3201151000088888\",\n  \"email\": \"bagas@malasari.id\",\n  \"tempatLahir\": \"Bogor\",\n  \"tglLahir\": \"2003-04-12\",\n  \"jk\": \"L\",\n  \"dusun\": \"Dusun 2\",\n  \"rt\": \"02\",\n  \"rw\": \"01\",\n  \"hp\": \"081298765432\",\n  \"pendidikan\": \"S1\",\n  \"pekerjaan\": \"Mahasiswa\",\n  \"status\": \"aktif\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/anggota",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "anggota"
+              ]
+            },
+            "description": "Admin Only. Menambahkan anggota baru dengan validasi NIK 16 digit unik, HP, dan email."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Anggota",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Budi Pratama\",\n  \"nik\": \"3201151000000000\",\n  \"email\": \"budi.pratama0@malasari.id\",\n  \"tempatLahir\": \"Bogor\",\n  \"tglLahir\": \"2001-01-11\",\n  \"jk\": \"L\",\n  \"dusun\": \"Dusun 1\",\n  \"rt\": \"01\",\n  \"rw\": \"01\",\n  \"hp\": \"081234567890\",\n  \"pendidikan\": \"SMA/SMK\",\n  \"pekerjaan\": \"Wirausaha Mandiri\",\n  \"status\": \"aktif\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/anggota/a001",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "anggota",
+                "a001"
+              ]
+            },
+            "description": "Admin Only. Memperbarui data anggota a001 (Budi Pratama) dengan pengecekan keunikan NIK."
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Anggota Menunggu",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/anggota/a031/verify",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "anggota",
+                "a031",
+                "verify"
+              ]
+            },
+            "description": "Admin Only. Memverifikasi pendaftar berstatus 'menunggu' (contoh: a031 Irfan Maulana) menjadi 'aktif' dan mengaktifkan akun user terkait."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Anggota",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/anggota/a032",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "anggota",
+                "a032"
+              ]
+            },
+            "description": "Admin Only. Menghapus data anggota (contoh: a032 Nadia Salsabila)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Master Data - Periode & Pengurus",
+      "item": [
+        {
+          "name": "List Periode Kepengurusan",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/periode",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "periode"
+              ]
+            },
+            "description": "Admin & Anggota. Daftar periode kepengurusan (p001 2024–2027 aktif, p002 2021–2024 demisioner)."
+          },
+          "response": []
+        },
+        {
+          "name": "List Struktur Pengurus per Periode",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/pengurus?periodeId=p001",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pengurus"
+              ],
+              "query": [
+                {
+                  "key": "periodeId",
+                  "value": "p001"
+                }
+              ]
+            },
+            "description": "Admin & Anggota. Struktur jabatan pengurus terurut urutan_jabatan ASC untuk periode tertentu."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Pejabat Pengurus",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"anggotaId\": \"a012\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/pengurus/pg009",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pengurus",
+                "pg009"
+              ]
+            },
+            "description": "Admin Only. Memperbarui pejabat pada slot jabatan pengurus tertentu (contoh: pg009 Seksi Pendidikan diisi oleh a012 Mega Lestari)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Kegiatan & Kalender",
+      "item": [
+        {
+          "name": "List Kegiatan",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/kegiatan?search=&jenis=all&status=all&bulan=all",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "kegiatan"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": ""
+                },
+                {
+                  "key": "jenis",
+                  "value": "all"
+                },
+                {
+                  "key": "status",
+                  "value": "all"
+                },
+                {
+                  "key": "bulan",
+                  "value": "all"
+                }
+              ]
+            },
+            "description": "Admin & Anggota. Daftar seluruh kegiatan beserta pesertaIds[], dokumentasi[], dan laporan."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Statistik Kegiatan",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/kegiatan/stats",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "kegiatan",
+                "stats"
+              ]
+            },
+            "description": "Admin & Anggota. Statistik kegiatanPerBulan, kegiatanPerJenis, kegiatanPerStatus, dan kehadiranPerKegiatan."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Kalender Kegiatan",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/kegiatan/kalender?year=2026&month=12",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "kegiatan",
+                "kalender"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                },
+                {
+                  "key": "month",
+                  "value": "12"
+                }
+              ]
+            },
+            "description": "Admin & Anggota. Daftar agenda kegiatan untuk tahun dan bulan yang diminta."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Detail Kegiatan",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/kegiatan/k001",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "kegiatan",
+                "k001"
+              ]
+            },
+            "description": "Admin & Anggota. Detail kegiatan lengkap dengan pj, pesertaIds, peserta + status absensi, dokumentasi, dan laporan."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Kegiatan",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Kerja Bakti Saluran Irigasi Dusun 2\",\n  \"jenis\": \"Lingkungan\",\n  \"tanggal\": \"2026-12-22\",\n  \"jamMulai\": \"07:30\",\n  \"jamSelesai\": \"11:30\",\n  \"lokasi\": \"Saluran Irigasi Dusun 2\",\n  \"deskripsi\": \"Pembersihan saluran irigasi warga menjelang puncak musim hujan.\",\n  \"pjId\": \"a008\",\n  \"status\": \"direncanakan\",\n  \"pesertaIds\": [\"a001\", \"a002\", \"a003\", \"a005\", \"a008\"]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/kegiatan",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "kegiatan"
+              ]
+            },
+            "description": "Admin Only. Membuat kegiatan baru sekaligus mendaftarkan pesertaIds dalam satu transaksi SQL."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Kegiatan",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Aksi Donor Darah Peduli Sesama\",\n  \"jenis\": \"Sosial\",\n  \"tanggal\": \"2026-12-11\",\n  \"jamMulai\": \"08:30\",\n  \"jamSelesai\": \"14:00\",\n  \"lokasi\": \"Puskesmas Pembantu Dusun 2\",\n  \"deskripsi\": \"Bekerja sama dengan PMI Kabupaten untuk pengumpulan labu darah sukarela.\",\n  \"pjId\": \"a006\",\n  \"status\": \"berlangsung\",\n  \"pesertaIds\": [\"a001\", \"a002\", \"a003\", \"a005\", \"a008\", \"a010\", \"a012\", \"a014\", \"a016\"]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/kegiatan/k008",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "kegiatan",
+                "k008"
+              ]
+            },
+            "description": "Admin Only. Memperbarui kegiatan dan menyinkronkan ulang pesertaIds (serta membersihkan orphan absensi jika ada peserta dihapus)."
+          },
+          "response": []
+        },
+        {
+          "name": "Add Dokumentasi Kegiatan",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"warna\": \"from-rose-500 to-red-700\",\n  \"caption\": \"Registrasi peserta donor darah di Pustu Dusun 2\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/kegiatan/k008/dokumentasi",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "kegiatan",
+                "k008",
+                "dokumentasi"
+              ]
+            },
+            "description": "Admin Only. Menambahkan dokumentasi visual pada kegiatan tertentu."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Laporan Kegiatan",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ringkasan\": \"Terkumpul 35 labu darah bekerja sama dengan tim PMI Kabupaten.\",\n  \"hasil\": \"Seluruh labu darah langsung disalurkan ke bank darah PMI.\",\n  \"kendala\": \"Ruang tunggu sedikit padat pada pukul 10.00 WIB.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/kegiatan/k008/laporan",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "kegiatan",
+                "k008",
+                "laporan"
+              ]
+            },
+            "description": "Admin Only. Memperbarui ringkasan, hasil, dan kendala non-keuangan pada kegiatan."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Kegiatan",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/kegiatan/k012",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "kegiatan",
+                "k012"
+              ]
+            },
+            "description": "Admin Only. Menghapus kegiatan (contoh: k012 yang berstatus dibatalkan; ON DELETE CASCADE membersihkan peserta, dokumentasi, dan absensi)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Absensi & Presensi",
+      "item": [
+        {
+          "name": "Rekap Presensi per Kegiatan",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/absensi/kegiatan",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "absensi",
+                "kegiatan"
+              ]
+            },
+            "description": "Admin Only. Rekap seluruh kegiatan beserta totalPeserta, hadirCount, dan persentase rate."
+          },
+          "response": []
+        },
+        {
+          "name": "Detail Presensi Kegiatan",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/absensi/kegiatan/k008",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "absensi",
+                "kegiatan",
+                "k008"
+              ]
+            },
+            "description": "Admin Only. Daftar peserta kegiatan k008 beserta status hadir masing-masing dan counter H/I/S/A."
+          },
+          "response": []
+        },
+        {
+          "name": "Simpan Bulk Presensi Kegiatan",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"records\": [\n    { \"anggotaId\": \"a001\", \"status\": \"hadir\" },\n    { \"anggotaId\": \"a002\", \"status\": \"hadir\" },\n    { \"anggotaId\": \"a003\", \"status\": \"hadir\" },\n    { \"anggotaId\": \"a005\", \"status\": \"hadir\" },\n    { \"anggotaId\": \"a008\", \"status\": \"hadir\" },\n    { \"anggotaId\": \"a010\", \"status\": \"hadir\" },\n    { \"anggotaId\": \"a012\", \"status\": \"hadir\" },\n    { \"anggotaId\": \"a014\", \"status\": \"izin\" },\n    { \"anggotaId\": \"a016\", \"status\": \"sakit\" }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/absensi/kegiatan/k008/bulk",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "absensi",
+                "kegiatan",
+                "k008",
+                "bulk"
+              ]
+            },
+            "description": "Admin Only. Upsert presensi peserta terdaftar kegiatan k008 dalam satu transaksi SQL (termasuk aksi Hadirkan Semua)."
+          },
+          "response": []
+        },
+        {
+          "name": "Rekap Keaktifan per Anggota",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/absensi/rekap-anggota",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "absensi",
+                "rekap-anggota"
+              ]
+            },
+            "description": "Admin Only. Rekap partisipasi per anggota aktif (hadir, izin, sakit, alpa, total, rate % keaktifan)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Pengumuman & Galeri",
+      "item": [
+        {
+          "name": "List Pengumuman",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/pengumuman?search=&kategori=all",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pengumuman"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": ""
+                },
+                {
+                  "key": "kategori",
+                  "value": "all"
+                }
+              ]
+            },
+            "description": "Admin & Anggota. Daftar semua pengumuman (publik maupun internal) terurut is_pinned DESC, tanggal DESC."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Pengumuman",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"judul\": \"Undangan Rapat Koordinasi Akhir Tahun\",\n  \"isi\": \"Seluruh pengurus dan koordinator seksi dimohon hadir pada rapat koordinasi akhir tahun di Sekretariat Karang Taruna.\",\n  \"kategori\": \"Organisasi\",\n  \"pinned\": false,\n  \"publik\": true,\n  \"penulisId\": \"a003\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/pengumuman",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pengumuman"
+              ]
+            },
+            "description": "Admin Only. Menerbitkan pengumuman baru."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Pengumuman (Toggle Pin / Publik)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"judul\": \"Pendaftaran Anggota Baru Karang Taruna Gelombang I 2026\",\n  \"isi\": \"Dibuka kesempatan bagi seluruh pemuda pemudi Desa Malasari rentang usia 17–30 tahun untuk bergabung aktif membangun desa melalui Karang Taruna.\",\n  \"kategori\": \"Keanggotaan\",\n  \"pinned\": true,\n  \"publik\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/pengumuman/png001",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pengumuman",
+                "png001"
+              ]
+            },
+            "description": "Admin Only. Memperbarui isi atau status pinned/publik pengumuman png001."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Pengumuman",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/pengumuman/png006",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pengumuman",
+                "png006"
+              ]
+            },
+            "description": "Admin Only. Menghapus pengumuman (contoh: png006)."
+          },
+          "response": []
+        },
+        {
+          "name": "List Galeri",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/galeri?kegiatanId=all",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "galeri"
+              ],
+              "query": [
+                {
+                  "key": "kegiatanId",
+                  "value": "all"
+                }
+              ]
+            },
+            "description": "Admin & Anggota. Daftar seluruh dokumentasi galeri dengan filter opsional kegiatanId."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Galeri",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kegiatanId\": \"k001\",\n  \"caption\": \"Gotong Royong Pemuda di Bantaran Sungai Cikaniki\",\n  \"warna\": \"from-emerald-500 via-teal-600 to-forest-900\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/galeri",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "galeri"
+              ]
+            },
+            "description": "Admin Only. Menambahkan item baru ke galeri."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Galeri",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/galeri/g010",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "galeri",
+                "g010"
+              ]
+            },
+            "description": "Admin Only. Menghapus item galeri (contoh: g010)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Laporan & System",
+      "item": [
+        {
+          "name": "Resume Kegiatan (Bulan & Tahun)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/laporan/resume?bulan=all&tahun=2026",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "laporan",
+                "resume"
+              ],
+              "query": [
+                {
+                  "key": "bulan",
+                  "value": "all"
+                },
+                {
+                  "key": "tahun",
+                  "value": "2026"
+                }
+              ]
+            },
+            "description": "Admin Only. Menyusun resume kegiatan lengkap (KPI, jenis terbanyak, rekor kehadiran tertinggi/terendah, dan narasi otomatis Bahasa Indonesia)."
+          },
+          "response": []
+        },
+        {
+          "name": "Laporan Anggota",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/laporan/anggota",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "laporan",
+                "anggota"
+              ]
+            },
+            "description": "Admin Only. Data laporan lengkap anggota beserta ringkasan status pada meta."
+          },
+          "response": []
+        },
+        {
+          "name": "Laporan Pengurus",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/laporan/pengurus?periodeId=p001",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "laporan",
+                "pengurus"
+              ],
+              "query": [
+                {
+                  "key": "periodeId",
+                  "value": "p001"
+                }
+              ]
+            },
+            "description": "Admin Only. Data laporan struktur pengurus per periode (p001 atau p002)."
+          },
+          "response": []
+        },
+        {
+          "name": "Laporan Kegiatan",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/laporan/kegiatan",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "laporan",
+                "kegiatan"
+              ]
+            },
+            "description": "Admin Only. Data laporan daftar kegiatan beserta peserta, jumlah hadir, rate, dan laporan kegiatan."
+          },
+          "response": []
+        },
+        {
+          "name": "Laporan Kehadiran",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/laporan/kehadiran",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "laporan",
+                "kehadiran"
+              ]
+            },
+            "description": "Admin Only. Data laporan rekap kehadiran seluruh anggota aktif."
+          },
+          "response": []
+        },
+        {
+          "name": "Reset Data Demo",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/system/reset-demo",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "system",
+                "reset-demo"
+              ]
+            },
+            "description": "Admin Only. Memulihkan seluruh database ke seed data awal demoData.sql dalam transaksi SQL (hanya aktif jika app_configs.demo_mode_enabled = 'true')."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
